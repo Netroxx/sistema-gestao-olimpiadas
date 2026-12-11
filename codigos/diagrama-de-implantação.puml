@@ -1,37 +1,37 @@
 @startuml DiagramaDeImplantacao_Olimpiadas
 
-skinparam nodeBackgroundColor #F0F4F8
-skinparam nodeBorderColor #2C3E50
-skinparam arrowColor #2C3E50
+title Diagrama de Implantação - Sistema de Gestão das Olimpíadas (SGO)
+
+skinparam nodeBackgroundColor #F8FAFC
+skinparam nodeBorderColor #1E293B
+skinparam arrowColor #0284C7
 skinparam arrowThickness 1.5
 skinparam shadowing false
 
-actor "Usuário" as usuario
+actor "Usuário\n(Admin / Organizador / Delegação / Árbitro / Público)" as usuario
 
-node "Navegador Web\n(React + Vite)" as browser {
-  artifact "sgo-frontend.js"
+node "Dispositivo do Cliente" as client {
+  node "Navegador Web Moderno" as browser {
+    artifact "SGO Web App\n(React 19 + TypeScript + Vite)" as spa
+    database "Web Storage API\n(Persistência Local & Estado)" as localdb
+    spa --> localdb : Leitura / Escrita Síncrona & Reativa
+  }
 }
 
-node "Servidor Docker" as docker {
-
-  node "Container: Frontend\n(Nginx)" as containerFront {
-    artifact "React App\n(Vite Build)"
+node "Ambiente de Hospedagem / Deploy" as cloud {
+  node "Servidor Estático / CDN ou Container Nginx" as cdn {
+    artifact "Dist Bundle\n(HTML5 + CSS3 + JS Minificado)" as bundle
   }
-
-  node "Container: Backend\n(Java Spring Boot)" as containerBack {
-    artifact "GestaoOlimpiadas-backend.jar"
-  }
-
-  node "Container: Banco de Dados\n(PostgreSQL)" as containerDB {
-    database "gestaoOlimpiadas_database" as db
-  }
-
 }
 
-' Fluxo principal
-usuario        -down-> browser         : HTTPS
-browser        -down-> containerFront  : HTTPS :443
-containerFront -down-> containerBack   : HTTP :8080
-containerBack  -down-> containerDB     : JDBC :5432
+node "Arquitetura Futura / Expansível (Docker)" as backendOptional {
+  node "API REST\n(Spring Boot / Node.js)" as api
+  database "PostgreSQL" as pg
+  api --> pg : JDBC / TCP :5432
+}
+
+usuario -down-> browser : Interação HTTPS
+browser -down-> cdn     : Download SPA (:443)
+spa     ..>     api     : Integração REST Opcional (JSON/HTTPS)
 
 @enduml

@@ -1,37 +1,102 @@
 @startuml diagrama-de-caso-de-uso
 
-title Diagrama de Caso de Uso - Sistema de Gestao das Olimpiadas
+title Diagrama de Caso de Uso - Sistema de Gestão das Olimpíadas (SGO)
 
-actor Administrador
-actor Organizador
-actor Delegacao
-actor Arbitro
-actor Usuario
+left to right direction
+skinparam actorStyle awesome
+skinparam packageStyle rectangle
+skinparam shadowing false
+skinparam arrowColor #1E293B
+skinparam usecase {
+  BackgroundColor #F8FAFC
+  BorderColor #0284C7
+  ArrowColor #334155
+}
 
-Administrador --> (Cadastrar Atleta)
-Administrador --> (Cadastrar Local)
+actor "Usuário / Público" as Usuario
+actor "Representante de Delegação" as Delegacao
+actor "Árbitro Oficial" as Arbitro
+actor "Organizador" as Organizador
+actor "Administrador" as Administrador
 
-Organizador --> (Cadastrar Competicao)
-Organizador --> (Editar Competicao)
-Organizador --> (Alocar Local)
+Organizador -|> Usuario
+Delegacao -|> Usuario
+Arbitro -|> Usuario
+Administrador -|> Organizador
 
-Delegacao --> (Inscrever Atleta)
-Delegacao --> (Cancelar Inscricao)
+rectangle "Sistema de Gestão das Olimpíadas (SGO)" {
 
-Arbitro --> (Registrar Resultado)
+  package "Autenticação & Segurança" {
+    usecase "Autenticar Usuário (Login)" as UC_Login
+    usecase "Bloquear Conta Temporariamente" as UC_Bloqueio
+    usecase "Gerenciar Usuários e Perfis" as UC_Usuarios
+    usecase "Consultar Logs de Auditoria" as UC_Auditoria
+  }
 
-Usuario --> (Listar Competicoes)
-Usuario --> (Consultar Resultado)
-Usuario --> (Gerar Relatorio de Medalhas)
+  package "Competições & Locais" {
+    usecase "Listar e Filtrar Competições" as UC_ListarComp
+    usecase "Cadastrar Competição" as UC_CadComp
+    usecase "Editar Competição" as UC_EditComp
+    usecase "Alocar Local para Competição" as UC_AlocarLocal
+    usecase "Verificar Disponibilidade de Local" as UC_DispLocal
+    usecase "Cadastrar / Gerenciar Local" as UC_CadLocal
+    usecase "Validar Conflito de Horário" as UC_ValConflito
+    usecase "Notificar Atletas Inscritos" as UC_Notificar
+  }
 
-(Cadastrar Competicao)  --> (Validar Conflito de Horario) : <<include>>
-(Editar Competicao)     --> (Validar Conflito de Horario) : <<include>>
-(Alocar Local)          --> (Verificar Disponibilidade)   : <<include>>
-(Inscrever Atleta)      --> (Validar Pais por Modalidade) : <<include>>
+  package "Atletas & Inscrições" {
+    usecase "Cadastrar Atleta" as UC_CadAtleta
+    usecase "Consultar Perfil de Atleta" as UC_PerfilAtleta
+    usecase "Inscrever Atleta em Competição" as UC_Inscrever
+    usecase "Cancelar Inscrição de Atleta" as UC_CancelarInsc
+    usecase "Validar Idade e País por Modalidade" as UC_ValAtleta
+  }
 
-(Cancelar Inscricao)          ..> (Inscrever Atleta)            : <<extend>>
-(Filtrar Relatorio)           ..> (Gerar Relatorio de Medalhas) : <<extend>>
-(Exportar Relatorio)          ..> (Gerar Relatorio de Medalhas) : <<extend>>
-(Consultar Resultado)         ..> (Registrar Resultado)         : <<extend>>
+  package "Resultados, Recordes & Medalhas" {
+    usecase "Registrar Resultado e Marcas" as UC_RegResultado
+    usecase "Homologar Recorde Olímpico" as UC_Recorde
+    usecase "Consultar Resultados" as UC_ConsResultado
+    usecase "Visualizar Quadro de Medalhas e Gráficos" as UC_RelMedalhas
+    usecase "Filtrar Quadro por Modalidade/Período" as UC_FiltMedalhas
+    usecase "Exportar Relatório (PDF / CSV)" as UC_ExpMedalhas
+  }
+}
+
+' Associações principais
+Usuario --> UC_Login
+Usuario --> UC_ListarComp
+Usuario --> UC_PerfilAtleta
+Usuario --> UC_ConsResultado
+Usuario --> UC_RelMedalhas
+Usuario --> UC_DispLocal
+
+Delegacao --> UC_Inscrever
+Delegacao --> UC_CancelarInsc
+
+Arbitro --> UC_RegResultado
+
+Organizador --> UC_CadComp
+Organizador --> UC_EditComp
+Organizador --> UC_AlocarLocal
+
+Administrador --> UC_CadAtleta
+Administrador --> UC_CadLocal
+Administrador --> UC_Usuarios
+Administrador --> UC_Auditoria
+
+' Includes & Extends
+UC_Bloqueio ..> UC_Login : <<extend>>\n[3 falhas seguidas]
+
+UC_CadComp ..> UC_ValConflito : <<include>>
+UC_EditComp ..> UC_ValConflito : <<include>>
+UC_EditComp <.. UC_Notificar : <<extend>>\n[mudança de data/local]
+UC_AlocarLocal ..> UC_DispLocal : <<include>>
+
+UC_Inscrever ..> UC_ValAtleta : <<include>>
+UC_CadAtleta ..> UC_ValAtleta : <<include>>
+
+UC_Recorde ..> UC_RegResultado : <<extend>>\n[marca supera recorde]
+UC_FiltMedalhas ..> UC_RelMedalhas : <<extend>>
+UC_ExpMedalhas ..> UC_RelMedalhas : <<extend>>
 
 @enduml

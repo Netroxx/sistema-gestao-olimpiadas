@@ -1,204 +1,152 @@
-# Sistema de Gestão das Olimpíadas (SGO)
+# 🏅 Sistema de Gestão das Olimpíadas (SGO) — v2.0
 
 Projeto desenvolvido para a disciplina de **Projeto de Software** — PUC Minas  
-Professor: João Paulo Carneiro Aramuni  
-Curso: Engenharia de Software — 4º Período  
-Alunos: Gabriel dos Santos, Vinicius Ribeiro e Pedro Ballesteros
+**Professor:** João Paulo Carneiro Aramuni  
+**Curso:** Engenharia de Software — 4º Período  
+**Alunos:** Gabriel dos Santos, Vinicius Ribeiro e Pedro Ballesteros
 
 ---
 
 ## 📋 Descrição do Sistema
 
-Com a chegada das Olimpíadas, o SGO é um sistema de gestão desenvolvido para coordenar os diferentes aspectos do evento. O sistema permite o gerenciamento de competições, inscrições de atletas, alocação de locais para as provas e controle de resultados.
+O **Sistema de Gestão das Olimpíadas (SGO)** é uma plataforma web completa desenvolvida em **React 19 + TypeScript + Vite** para coordenar toda a operação de um evento olímpico:
+
+- **Gestão de Competições e Calendário Cronológico** com prevenção automática de conflitos de horário/local e notificações aos atletas inscritos.
+- **Credenciamento de Atletas e Inscrições por Delegação** com validação etária por modalidade, código de credencial (`OLY-PAIS-XXX`), perfil completo e histórico de medalhas.
+- **Infraestrutura de Arenas Olímpicas** com controle de capacidade, status de manutenção preventiva, alocação inteligente e grade de disponibilidade por faixa de horário.
+- **Súmula Oficial de Resultados e Homologação de Recordes Olímpicos (OR)** com validação de início da prova e atletas inscritos.
+- **Quadro de Medalhas em Tempo Real** ordenado por Ouro → Prata → Bronze, gráficos comparativos, filtros por modalidade/período e **exportação oficial em PDF e Planilha CSV**.
+- **Controle de Acesso Baseado em Perfis (RBAC) e Trilha de Auditoria** com 5 perfis (`Administrador`, `Organizador`, `Delegação`, `Árbitro`, `Visualizador`) e bloqueio temporário automático após 3 tentativas incorretas de senha.
+- **Interface Moderna com Tema Claro/Escuro (Dark Mode)** inspirada na identidade visual olímpica.
 
 ---
 
-## 📖 Histórias de Usuário
-**US01 — Cadastrar Competição**
-Como organizador das Olimpíadas, quero cadastrar novas competições com nome da modalidade, data, horário e local, para que os atletas possam se inscrever e o evento seja gerenciado corretamente.
- 
-**Critérios de aceitação:**
-- O sistema deve exigir os campos: nome da modalidade, data, horário e local.
-- Não deve ser possível cadastrar duas competições no mesmo local e horário.
-- Após o cadastro, a competição deve aparecer na listagem de competições disponíveis.
-- O sistema deve confirmar o cadastro com uma mensagem de sucesso.
----
- 
-**US02 — Editar Competição**
-Como organizador, quero editar os dados de uma competição já cadastrada, para corrigir informações como data, horário ou local sem precisar excluir e recriar o registro.
- 
-**Critérios de aceitação:**
-- Apenas competições ainda não realizadas podem ser editadas.
-- A edição deve verificar conflito de horário no local antes de salvar.
-- O histórico de alterações deve ser registrado com data e responsável.
-- Atletas inscritos devem ser notificados em caso de mudança de data ou local.
----
- 
-**US03 — Listar Competições**
-Como usuário do sistema, quero visualizar a lista de todas as competições cadastradas, para acompanhar o calendário de eventos das Olimpíadas.
- 
-**Critérios de aceitação:**
-- A lista deve exibir nome da modalidade, data, horário, local e número de atletas inscritos.
-- Deve ser possível filtrar por modalidade, data ou local.
-- O sistema deve ordenar as competições por data em ordem cronológica por padrão.
-- Competições já realizadas devem ser distinguidas visualmente das futuras.
----
- 
-**US04 — Inscrever Atleta em Competição**
-Como representante de delegação, quero inscrever um atleta em uma competição específica, para que ele possa participar oficialmente da modalidade representando seu país.
- 
-**Critérios de aceitação:**
-- O atleta deve estar previamente cadastrado no sistema.
-- Cada atleta só pode representar um país por modalidade.
-- O sistema deve impedir inscrição duplicada do mesmo atleta na mesma competição.
-- Deve ser possível inscrever o mesmo atleta em competições de modalidades diferentes.
----
- 
-**US05 — Cancelar Inscrição de Atleta**
-Como representante de delegação, quero cancelar a inscrição de um atleta em uma competição, para atualizar o quadro de participantes quando necessário.
- 
-**Critérios de aceitação:**
-- O cancelamento só é permitido antes do início da competição.
-- O sistema deve confirmar a ação antes de efetivar o cancelamento.
-- A vaga liberada deve estar disponível para novos atletas imediatamente.
-- O histórico de inscrição cancelada deve ser mantido para fins de auditoria.
----
- 
-**US06 — Cadastrar Atleta**
-Como administrador do sistema, quero cadastrar novos atletas com nome, país de origem e data de nascimento, para que estejam aptos a se inscrever em competições.
- 
-**Critérios de aceitação:**
-- Os campos obrigatórios são: nome completo, país de origem e data de nascimento.
-- Não deve ser permitido o cadastro de atletas duplicados (mesmo nome e país).
-- O sistema deve validar que o atleta tem idade mínima conforme a modalidade.
-- Após o cadastro, o atleta deve estar disponível para inscrição imediatamente.
----
- 
-**US07 — Consultar Perfil de Atleta**
-Como usuário, quero consultar o perfil de um atleta, para visualizar suas informações pessoais, país representado e competições em que está inscrito.
- 
-**Critérios de aceitação:**
-- O perfil deve exibir nome, país, data de nascimento e modalidades cadastradas.
-- Deve listar todas as competições em que o atleta está inscrito ou já participou.
-- Deve exibir o histórico de medalhas conquistadas pelo atleta.
-- A consulta deve ser acessível por nome ou código do atleta.
----
- 
-**US08 — Alocar Local para Competição**
-Como organizador, quero alocar um local específico para uma competição, para garantir que o espaço esteja reservado na data e horário corretos sem conflito com outros eventos.
- 
-**Critérios de aceitação:**
-- O sistema deve verificar se o local já está ocupado no horário solicitado.
-- Caso haja conflito, o sistema deve exibir a competição que já ocupa o horário.
-- A alocação só pode ser feita para locais cadastrados e ativos no sistema.
-- Após a alocação, o local deve aparecer como indisponível para o mesmo horário.
----
- 
-**US09 — Cadastrar Local**
-Como administrador, quero cadastrar locais disponíveis para as competições informando nome, capacidade e endereço, para que possam ser alocados aos eventos.
- 
-**Critérios de aceitação:**
-- Os campos obrigatórios são: nome do local, capacidade máxima e endereço.
-- Não deve ser permitido o cadastro de locais com o mesmo nome.
-- O local deve estar disponível para alocação imediatamente após o cadastro.
-- O sistema deve permitir marcar um local como inativo para manutenção.
----
- 
-**US10 — Verificar Disponibilidade de Local**
-Como organizador, quero consultar a disponibilidade de um local em uma data e horário específicos, para planejar a alocação de competições sem gerar conflitos.
- 
-**Critérios de aceitação:**
-- O sistema deve exibir a agenda completa do local com competições já alocadas.
-- Deve indicar claramente os horários livres e ocupados.
-- O resultado deve poder ser filtrado por data ou período.
-- A consulta deve refletir as alocações mais recentes em tempo real.
----
- 
-**US11 — Registrar Resultado de Competição**
-Como árbitro, quero registrar os resultados de uma competição após sua realização indicando os atletas classificados em 1º, 2º e 3º lugar, para que as medalhas sejam atribuídas corretamente.
- 
-**Critérios de aceitação:**
-- Os resultados só podem ser registrados após o horário de início da competição.
-- Devem ser informados obrigatoriamente os atletas em 1º, 2º e 3º lugar.
-- Os atletas selecionados devem estar inscritos na competição.
-- Após o registro, as medalhas devem ser automaticamente computadas no relatório do país.
----
- 
-**US12 — Consultar Resultado de Competição**
-Como usuário, quero consultar os resultados de uma competição já realizada, para saber quais atletas foram classificados e as medalhas conquistadas.
- 
-**Critérios de aceitação:**
-- O resultado deve exibir os atletas em 1º, 2º e 3º lugar com seus respectivos países.
-- Deve indicar a data, horário e local em que a competição foi realizada.
-- Competições sem resultado registrado devem ser identificadas como "pendente".
-- A consulta deve estar disponível para qualquer usuário sem autenticação especial.
----
- 
-**US13 — Gerar Relatório de Medalhas por País**
-Como organizador, quero visualizar o quadro de medalhas com o desempenho de cada país, para acompanhar o ranking das delegações nas Olimpíadas.
- 
-**Critérios de aceitação:**
-- O relatório deve exibir o total de medalhas de ouro, prata e bronze por país.
-- O ranking deve ser ordenado por: ouro, depois prata, depois bronze.
-- Deve ser possível exportar o relatório em formato PDF ou planilha.
-- O relatório deve ser atualizado automaticamente após cada resultado registrado.
----
- 
-**US14 — Filtrar Relatório de Medalhas**
-Como usuário, quero filtrar o quadro de medalhas por modalidade ou período, para analisar o desempenho das delegações em categorias específicas.
- 
-**Critérios de aceitação:**
-- Deve ser possível filtrar por modalidade esportiva.
-- Deve ser possível filtrar por período (data de início e fim).
-- A aplicação de filtros deve atualizar o relatório em tempo real.
-- Deve existir opção para limpar todos os filtros e voltar à visão geral.
----
- 
-**US15 — Autenticar Usuário no Sistema**
-Como usuário, quero realizar login com minhas credenciais, para acessar as funcionalidades de acordo com meu perfil de permissão.
- 
-**Critérios de aceitação:**
-- O sistema deve autenticar por e-mail e senha.
-- Usuários com perfil "visualizador" só podem consultar dados, sem permissão para cadastro ou edição.
-- Usuários com perfil "organizador" podem gerenciar competições, inscrições e resultados.
-- Apenas administradores podem cadastrar locais, atletas e gerenciar usuários do sistema.
-- Após 3 tentativas incorretas de login, a conta deve ser temporariamente bloqueada.
+## 🚀 Como Executar a Aplicação Localmente
+
+Pré-requisito: **Node.js 18+** instalado.
+
+```bash
+# 1. Entrar na pasta do projeto
+cd sistema-gestao-olimpiadas
+
+# 2. Instalar as dependências
+npm install
+
+# 3. Iniciar o servidor de desenvolvimento
+npm run dev
+```
+
+Acesse no navegador o endereço exibido no terminal (por padrão `http://localhost:5173`).
+
+Para gerar o bundle otimizado de produção:
+
+```bash
+npm run build
+```
+
+### 🔐 Contas de Demonstração Pré-Cadastradas (Senha padrão: `123`)
+
+Você também pode alternar instantaneamente entre perfis pelo seletor rápido no topo da interface:
+
+| Perfil | E-mail | Permissões Principais |
+|---|---|---|
+| **Administrador** | `admin@sgo.olimpiadas.org` | Acesso total: cadastra atletas, locais, usuários, desbloqueia contas e audita logs |
+| **Organizador** | `organizador@sgo.olimpiadas.org` | Cadastra/edita competições, aloca locais, gerencia inscrições e emite relatórios |
+| **Delegação (BRA)** | `delegacao@sgo.olimpiadas.org` | Inscreve e cancela inscrições de atletas da sua delegação |
+| **Árbitro Oficial** | `arbitro@sgo.olimpiadas.org` | Registra súmulas de resultados oficiais e homologa recordes olímpicos |
+| **Visualizador** | `publico@sgo.olimpiadas.org` | Consulta calendário, perfis de atletas, disponibilidade, resultados e medalhas |
+
 ---
 
-## 📊 Diagramas
+## ✨ Funcionalidades Implementadas
+
+### Histórias de Usuário Atendidas (US01 a US15)
+- **US01 — Cadastrar Competição:** Validação de campos obrigatórios e bloqueio de conflito de local + horário considerando duração.
+- **US02 — Editar Competição:** Bloqueio de edição em provas já finalizadas, registro de histórico de alterações (data + responsável) e disparo automático de notificação para atletas inscritos.
+- **US03 — Listar Competições:** Ordenação cronológica padrão, filtros combinados (modalidade, data, local, situação) e distinção visual entre provas realizadas e futuras.
+- **US04 — Inscrever Atleta em Competição:** Valida atleta cadastrado, impede duplicidade na mesma prova, garante unicidade de país por modalidade e permite múltiplas modalidades.
+- **US05 — Cancelar Inscrição de Atleta:** Permitido apenas antes do início da competição, com modal de confirmação, liberação imediata da vaga e preservação do registro para auditoria.
+- **US06 — Cadastrar Atleta:** Validação de duplicidade (nome + país), geração automática de credencial olímpica e validação de idade mínima específica de cada modalidade.
+- **US07 — Consultar Perfil de Atleta:** Busca rápida por nome ou código da credencial, exibindo dados pessoais, modalidades, participações e histórico detalhado de medalhas.
+- **US08 — Alocar Local para Competição:** Valida disponibilidade do horário, aponta qual competição gera conflito e impede uso de arenas inativas.
+- **US09 — Cadastrar Local:** Valida unicidade de nome, capacidade máxima, endereço e permite alternar modo **Ativo / Em Manutenção**.
+- **US10 — Verificar Disponibilidade de Local:** Exibe grade visual de horários livres e ocupados por data + agenda completa alocada em tempo real.
+- **US11 — Registrar Resultado de Competição:** Restrito a competições já iniciadas e atletas inscritos, exigindo 1º, 2º e 3º lugares distintos e computando medalhas automaticamente.
+- **US12 — Consultar Resultado de Competição:** Exibe pódio completo com bandeiras, marcas/tempos e sinaliza provas ainda `"Pendentes"` para qualquer visitante.
+- **US13 — Gerar Relatório de Medalhas por País:** Ranking automático Ouro → Prata → Bronze com **exportação direta para PDF (impressão formatada) e Planilha CSV**.
+- **US14 — Filtrar Relatório de Medalhas:** Filtros em tempo real por modalidade esportiva e intervalo de datas, com botão para limpar filtros.
+- **US15 — Autenticar Usuário no Sistema:** Login por e-mail/senha, controle estrito de permissões por perfil e bloqueio temporário automático após 3 tentativas incorretas.
+
+### Novas Funcionalidades Extras (v2.0)
+- **Dashboard Executivo em Tempo Real** com KPIs interativos, top delegações, mural de recordes e central de avisos.
+- **Galeria e Homologação de Recordes Olímpicos (`OR`)** integrada ao registro de resultados da arbitragem.
+- **Gráfico Visual de Desempenho por País** no módulo do Quadro de Medalhas.
+- **Central de Notificações** no cabeçalho com contador de alertas não lidos.
+- **Trilha Completa de Auditoria (Audit Log)** filtrável por módulo com autor, perfil e carimbo de data/hora.
+- **Tema Claro / Escuro (Dark Mode)** persistido no navegador e botão de restauração rápida dos dados de demonstração.
+
+---
+
+## 📊 Diagramas UML (PlantUML Atualizados)
+
+Os códigos-fonte atualizados encontram-se na pasta [`codigos/`](./codigos):
 
 ### Diagrama de Caso de Uso
-<img width="500px" height="500px" src="https://github.com/Gb1201/gabriel_vini-sistema-gestao-olimpiadas/blob/main/imagens/diagrama-de-caso-de-uso.png"/>
+<img width="560px" src="./imagens/diagrama-de-caso-de-uso.png"/>
 
 ### Diagrama de Classes
-<img width="500px" height="500px" src="https://github.com/Gb1201/gabriel_vini-sistema-gestao-olimpiadas/blob/main/imagens/DiagramaDeClasses_Olimpiadas.png"/>
+<img width="560px" src="./imagens/DiagramaDeClasses_Olimpiadas.png"/>
 
 ### Diagrama de Pacotes
-<img width="500px" height="500px" src="https://github.com/Gb1201/gabriel_vini-sistema-gestao-olimpiadas/blob/main/imagens/DiagramaDePacotes_Olimpiadas.png"/>
+<img width="560px" src="./imagens/DiagramaDePacotes_Olimpiadas.png"/>
 
 ### Diagrama de Componentes
-<img width="500px" height="500px" src="https://github.com/Gb1201/gabriel_vini-sistema-gestao-olimpiadas/blob/main/imagens/diagrama-de-componentes.png"/>
+<img width="560px" src="./imagens/diagrama-de-componentes.png"/>
 
 ### Diagrama de Implantação
-<img width="500px" height="500px" src="https://github.com/Gb1201/gabriel_vini-sistema-gestao-olimpiadas/blob/main/imagens/DiagramaDeImplantacao_Olimpiadas.png"/>
+<img width="560px" src="./imagens/DiagramaDeImplantacao_Olimpiadas.png"/>
 
 ---
 
 ## 📁 Estrutura do Repositório
 
-```
-├── codigos/
+```text
+sistema-gestao-olimpiadas/
+├── codigos/                         # Modelos UML em PlantUML (.puml) aprimorados
 │   ├── diagrama-caso-de-uso.puml
 │   ├── diagrama-de-classes.puml
 │   ├── diagrama-de-pacotes.puml
 │   ├── diagrama-de-componentes.puml
 │   └── diagrama-de-implantação.puml
-├── imagens/
-    ├── diagrama-de-caso-de-uso.png
-    ├── diagrama-de-componentes.png
-│   ├── DiagramaDeClasses_Olimpiadas.png
-│   ├── DiagramaDePacotes_Olimpiadas.png
-│   └── DiagramaDeImplantacao_Olimpiadas.png
+├── imagens/                         # Diagramas renderizados
+├── src/                             # Código-fonte da aplicação Web SGO v2.0
+│   ├── components/
+│   │   ├── DashboardView.tsx
+│   │   ├── CompeticoesView.tsx
+│   │   ├── AtletasInscricoesView.tsx
+│   │   ├── LocaisAgendaView.tsx
+│   │   ├── ResultadosRecordesView.tsx
+│   │   ├── QuadroMedalhasView.tsx
+│   │   ├── AuditoriaUsuariosView.tsx
+│   │   └── LoginModal.tsx
+│   ├── constants/
+│   │   └── modalidades.ts
+│   ├── context/
+│   │   └── SgoContext.tsx
+│   ├── data/
+│   │   └── seedData.ts
+│   ├── services/
+│   │   └── sgoRules.ts
+│   ├── styles/
+│   │   └── global.css
+│   ├── types/
+│   │   └── domain.ts
+│   ├── App.tsx
+│   └── main.tsx
+├── index.html
+├── package.json
+├── tsconfig.json
+├── vite.config.ts
 └── README.md
 ```
 
@@ -206,5 +154,8 @@ Como usuário, quero realizar login com minhas credenciais, para acessar as func
 
 ## 🛠️ Tecnologias Utilizadas
 
-- [PlantUML](https://plantuml.com/) — modelagem dos diagramas UML
-- [API  PlantUML](https://github.com/joaopauloaramuni/python/tree/main/PROJETOS/Projeto%20PlantUML%20API/plantuml_code) — APIs do PlantUML que foram usadas como base
+- **React 19 + TypeScript 5 + Vite 6** — Aplicação SPA reativa e tipada
+- **Lucide React** — Iconografia moderna da interface
+- **CSS Custom Properties (Design System Olímpico)** — Layout responsivo com suporte nativo a Light/Dark Mode
+- **Web Storage Engine** — Persistência local reativa de dados, sessões e auditoria
+- **PlantUML** — Modelagem arquitetural e diagramas UML

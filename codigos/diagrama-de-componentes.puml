@@ -1,93 +1,79 @@
 @startuml diagrama-de-componentes
 
-title Diagrama de Componentes - Sistema de Gestão das Olimpíadas
+title Diagrama de Componentes - Sistema de Gestão das Olimpíadas (SGO)
 
 left to right direction
 skinparam componentStyle uml2
 skinparam shadowing false
 skinparam packageStyle rectangle
+skinparam arrowColor #334155
 
-package "Interface de Usuário" {
-
-    component TelaCompetições <<UI>>
-    component TelaInscricoes  <<UI>>
-    component TelaLocais      <<UI>>
-    component TelaResultados  <<UI>>
-    component TelaRelatorios  <<UI>>
-
+package "Camada de Apresentação (React + TypeScript)" {
+    component "Dashboard & Analytics" as UIDash <<UI>>
+    component "Gestão de Competições" as UIComp <<UI>>
+    component "Atletas & Inscrições" as UIAtletas <<UI>>
+    component "Locais & Agenda" as UILocais <<UI>>
+    component "Resultados & Recordes" as UIResult <<UI>>
+    component "Quadro de Medalhas & Exportação" as UIRel <<UI>>
+    component "Autenticação, Usuários & Auditoria" as UIAuth <<UI>>
 }
 
-package "Módulo de Competições" {
+package "Camada de Serviços & Regras de Negócio" {
+    component AuthService
+    interface IAuth
+    AuthService - IAuth
 
-    component ControladorCompeticao
+    component CompeticaoService
+    interface ICompeticao
+    CompeticaoService - ICompeticao
 
-    interface ICompeticao as IComp
+    component InscricaoService
+    interface IInscricao
+    InscricaoService - IInscricao
 
-    ControladorCompeticao - IComp : fornece
+    component LocalService
+    interface ILocal
+    LocalService - ILocal
+
+    component ResultadoService
+    interface IResultado
+    ResultadoService - IResultado
+
+    component RelatorioService
+    interface IRelatorio
+    RelatorioService - IRelatorio
+
+    component AuditoriaNotificacaoService
+    interface IAuditoria
+    AuditoriaNotificacaoService - IAuditoria
 }
 
-package "Módulo de Inscrições" {
-
-    component ControladorInscricao
-
-    interface IInscricao as IInscricao
-
-    ControladorInscricao - IInscricao : fornece
-    ControladorInscricao ..> IComp : consulta competição
+package "Camada de Persistência Local / Mock API" {
+    database "Storage Engine\n(LocalStorage + Seed Olímpico)" as DB
 }
 
-package "Módulo de Alocação" {
+UIAuth    --> IAuth
+UIDash    --> IRelatorio
+UIComp    --> ICompeticao
+UIAtletas --> IInscricao
+UILocais  --> ILocal
+UIResult  --> IResultado
+UIRel     --> IRelatorio
 
-    component ControladorAlocacao
+CompeticaoService ..> ILocal     : valida disponibilidade
+CompeticaoService ..> IAuditoria : notifica atletas & audita
+InscricaoService  ..> ICompeticao: verifica vagas e status
+InscricaoService  ..> IAuditoria : registra histórico
+ResultadoService  ..> ICompeticao: atualiza status & recordes
+ResultadoService  ..> IInscricao : valida inscritos no pódio
+RelatorioService  ..> IResultado : consolida medalhas
 
-    interface IAlocacao as IAloc
-
-    ControladorAlocacao - IAloc : fornece
-    ControladorAlocacao ..> IComp : valida horários
-}
-
-package "Módulo de Resultados" {
-
-    component ControladorResultado
-
-    interface IResultado as IResult
-
-    ControladorResultado - IResult : fornece
-    ControladorResultado ..> IComp : obtém competição
-}
-
-package "Módulo de Relatórios" {
-
-    component GeradorRelatorio
-
-    interface IRelatorio as IRel
-
-    GeradorRelatorio - IRel : fornece
-
-    GeradorRelatorio ..> IResult : consulta resultados
-    GeradorRelatorio ..> IInscricao : consulta inscrições
-}
-
-package "Persistência" {
-
-    database "Banco de Dados" as BD
-
-}
-
-
-
-TelaCompetições --> ControladorCompeticao : gerenciar competições
-TelaInscricoes  --> ControladorInscricao  : realizar inscrição
-TelaLocais      --> ControladorAlocacao   : alocar locais
-TelaResultados  --> ControladorResultado  : registrar resultados
-TelaRelatorios  --> GeradorRelatorio      : emitir relatórios
-
-
-
-ControladorCompeticao ..> BD : salvar/consultar
-ControladorInscricao  ..> BD : salvar/consultar
-ControladorAlocacao   ..> BD : salvar/consultar
-ControladorResultado  ..> BD : salvar/consultar
-GeradorRelatorio      ..> BD : consultar
+AuthService                 ..> DB
+CompeticaoService           ..> DB
+InscricaoService            ..> DB
+LocalService                ..> DB
+ResultadoService            ..> DB
+RelatorioService            ..> DB
+AuditoriaNotificacaoService ..> DB
 
 @enduml

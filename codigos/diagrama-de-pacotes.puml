@@ -1,47 +1,61 @@
 @startuml DiagramaDePacotes_Olimpiadas
 
-package "GestaoOlimpiadas" {
+title Diagrama de Pacotes - Arquitetura Modular SGO
 
-  package "controller" {
-    class AtletaController
-    class CompeticaoController
-    class LocalController
-    class ResultadoController
-    class MedalhaController
+skinparam shadowing false
+skinparam packageStyle folder
+skinparam arrowColor #1E293B
+
+package "sgo-app (src)" {
+
+  package "pages & components (UI)" as ui {
+    class DashboardView
+    class CompeticoesView
+    class AtletasInscricoesView
+    class LocaisAgendaView
+    class ResultadosRecordesView
+    class QuadroMedalhasView
+    class AuditoriaUsuariosView
+    class LoginModal
   }
 
-  package "service" {
-    class AtletaService
-    class CompeticaoService
-    class LocalService
-    class ResultadoService
-    class MedalhaService
+  package "context & hooks (Controller/State)" as state {
+    class SgoContext
+    class AuthContext
+    class useMedalReport
+    class useVenueAvailability
   }
 
-  package "repository" {
-    interface AtletaRepository
-    interface CompeticaoRepository
-    interface LocalRepository
-    interface PaisRepository
-    interface ResultadoRepository
-    interface MedalhaRepository
+  package "services (Business Rules & Export)" as service {
+    class sgoDomainService
+    class reportExportService
+    class validationRules
   }
 
-  package "model" {
-    class Atleta
+  package "repositories (Storage & Mock API)" as repo {
+    class localStorageRepository
+    class olympicSeedData
+  }
+
+  package "types (Domain Model)" as model {
     class Competicao
+    class Atleta
     class Local
     class Pais
-    class Resultado
-    class Medalha
     class InscricaoCompeticao
+    class Resultado
+    class RecordeOlimpico
+    class Usuario
+    class LogAuditoria
+    class Notificacao
   }
 
-  controller --> service    : <<access>>
-  service    --> repository : <<access>>
-  repository --> model      : <<import>>
-  service    --> model      : <<import>>
-
+  ui      --> state   : <<uses>>
+  state   --> service : <<invokes>>
+  service --> repo    : <<persists>>
+  service --> model   : <<validates>>
+  repo    --> model   : <<serializes>>
+  ui      --> model   : <<renders>>
 }
 
 @enduml

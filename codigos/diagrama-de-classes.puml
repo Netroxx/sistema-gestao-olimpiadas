@@ -1,10 +1,21 @@
 @startuml DiagramaDeClasses_Olimpiadas
 
+title Diagrama de Classes - Sistema de Gestão das Olimpíadas (SGO)
+
 skinparam classBackgroundColor #FFFFFF
-skinparam classBorderColor #2C3E50
-skinparam arrowColor #2C3E50
-skinparam arrowThickness 1.5
+skinparam classBorderColor #1E293B
+skinparam classHeaderBackgroundColor #EFF6FF
+skinparam arrowColor #334155
+skinparam arrowThickness 1.4
 skinparam shadowing false
+
+enum PerfilUsuario {
+  ADMINISTRADOR
+  ORGANIZADOR
+  DELEGACAO
+  ARBITRO
+  VISUALIZADOR
+}
 
 enum TipoMedalha {
   OURO
@@ -19,6 +30,16 @@ enum StatusCompeticao {
   CANCELADA
 }
 
+enum StatusLocal {
+  ATIVO
+  MANUTENCAO
+}
+
+enum StatusInscricao {
+  CONFIRMADA
+  CANCELADA
+}
+
 enum Modalidade {
   NATACAO
   ATLETISMO
@@ -26,87 +47,151 @@ enum Modalidade {
   JUDO
   VOLEI
   FUTEBOL
+  SKATE
+  ESGRIMA
+  CICLISMO
+  TENIS_DE_MESA
+}
+
+class Usuario {
+  +idUsuario           : String
+  +nome                : String
+  +email               : String
+  +senhaHash           : String
+  +perfil              : PerfilUsuario
+  +paisDelegacaoId     : String
+  +tentativasFalhas    : int
+  +bloqueadoAte        : DateTime
+  +autenticar(senha: String) : bool
+  +registrarFalhaLogin() : void
+  +estaBloqueado()     : bool
 }
 
 class Local {
-  +idLocal    : int
+  +idLocal    : String
   +nomeLocal  : String
+  +endereco   : String
   +cidade     : String
   +capacidade : int
+  +status     : StatusLocal
   +verificarDisponibilidade(data: Date, horario: Time): bool
+  +alternarManutencao(): void
 }
 
 class Competicao {
-  +idCompeticao : int
+  +idCompeticao : String
+  +titulo       : String
+  +modalidade   : Modalidade
+  +categoria    : String
   +data         : Date
   +horario      : Time
+  +duracaoMin   : int
+  +vagasMaximas : int
   +status       : StatusCompeticao
-  +modalidade   : Modalidade
-  +cadastrarCompeticao(): void
+  +ehFinal      : bool
+  +editarDados(dados, responsavel): void
   +cancelarCompeticao(): void
-  +getInformacoes(): String
 }
 
 class Atleta {
-  +idAtleta         : int
+  +idAtleta         : String
+  +codigoCredencial : String
   +nome             : String
-  +numeroCredencial : String
   +dataNascimento   : Date
-  +inscreverEmCompeticao(Competicao): void
-  +getInformacoes(): String
+  +genero           : String
+  +modalidades      : List<Modalidade>
+  +calcularIdade()  : int
+  +validarIdadeMinima(mod: Modalidade): bool
 }
 
 class Pais {
-  +idPais   : int
-  +nomePais : String
+  +idPais    : String
+  +codigoISO : String
+  +nomePais  : String
+  +bandeira  : String
   +totalOuro()   : int
   +totalPrata()  : int
   +totalBronze() : int
-  +gerarRelatorioMedalhas(): String
-}
-
-class Resultado {
-  +idResultado  : int
-  +atletaOuro   : String
-  +atletaPrata  : String
-  +atletaBronze : String
-  +registrarResultado(): void
-  +getVencedor(): String
-}
-
-class Medalha {
-  +idMedalha   : int
-  +dataEntrega : Date
-  +tipo        : TipoMedalha
-  +modalidade  : Modalidade
-  +getDescricao(): String
+  +totalGeral()  : int
 }
 
 class InscricaoCompeticao {
-  +dataInscricao   : Date
-  +statusInscricao : String
+  +idInscricao      : String
+  +dataInscricao    : DateTime
+  +statusInscricao  : StatusInscricao
+  +motivoCancelamento : String
+  +canceladaEm      : DateTime
   +confirmarInscricao(): void
-  +cancelarInscricao(): void
+  +cancelarInscricao(motivo: String): void
 }
 
-' COMPOSIÇÃO
-Local      "1"    *-- "0..*" Competicao : contém
-Competicao "1"    *-- "0..1" Resultado  : gera
-Pais       "1"    *-- "0..*" Medalha    : acumula
+class Resultado {
+  +idResultado   : String
+  +atletaOuroId  : String
+  +atletaPrataId : String
+  +atletaBronzeId: String
+  +marcaOuro     : String
+  +marcaPrata    : String
+  +marcaBronze   : String
+  +novoRecorde   : bool
+  +arbitroResponsavel : String
+  +registradoEm  : DateTime
+}
 
-' AGREGAÇÃO
-Pais      "1" o-- "1..*" Atleta : representa
-Resultado "1" o-- "3"    Atleta : classifica
+class Medalha {
+  +idMedalha   : String
+  +dataEntrega : Date
+  +tipo        : TipoMedalha
+  +modalidade  : Modalidade
+}
 
-' ASSOCIAÇÃO com classe associativa
-Atleta     "1..*" -- "1..*" Competicao
-InscricaoCompeticao . Atleta
-InscricaoCompeticao . Competicao
+class RecordeOlimpico {
+  +idRecorde    : String
+  +modalidade   : Modalidade
+  +prova        : String
+  +marca        : String
+  +detentorNome : String
+  +paisCodigo   : String
+  +dataRecorde  : Date
+}
 
-' ENUMS
-Competicao ..> StatusCompeticao : usa
-Competicao ..> Modalidade       : usa
-Medalha    ..> TipoMedalha      : usa
-Medalha    ..> Modalidade       : usa
+class Notificacao {
+  +idNotificacao : String
+  +titulo        : String
+  +mensagem      : String
+  +lida          : bool
+  +criadaEm      : DateTime
+}
+
+class LogAuditoria {
+  +idLog       : String
+  +entidade    : String
+  +acao        : String
+  +detalhes    : String
+  +responsavel : String
+  +dataHora    : DateTime
+}
+
+' Relacionamentos
+Local      "1" *-- "0..*" Competicao : sedia >
+Competicao "1" *-- "0..1" Resultado  : possui >
+Competicao "1" *-- "0..*" RecordeOlimpico : homologa >
+Pais       "1" o-- "0..*" Atleta     : delegação >
+Pais       "1" *-- "0..*" Medalha    : conquista >
+Atleta     "1" --  "0..*" Medalha    : recebe >
+
+Atleta     "1" -- "0..*" InscricaoCompeticao
+Competicao "1" -- "0..*" InscricaoCompeticao
+
+Resultado  "1" o-- "3" Atleta : pódio >
+Usuario    "1" -- "0..*" LogAuditoria : gera >
+Atleta     "1" -- "0..*" Notificacao : recebe >
+
+Usuario    ..> PerfilUsuario
+Competicao ..> StatusCompeticao
+Competicao ..> Modalidade
+Local      ..> StatusLocal
+Medalha    ..> TipoMedalha
+InscricaoCompeticao ..> StatusInscricao
 
 @enduml
